@@ -1,7 +1,18 @@
 const form=document.querySelector('#letter'), note=document.querySelector('#santaNote'), status=document.querySelector('#status'), dialog=document.querySelector('#confirm'), send=document.querySelector('#send');
 const fields=['good','wish','deserve'];const pick=a=>a[Math.floor(Math.random()*a.length)];const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const address=()=>({f:'reina',m:'campeón',n:'criatura'}[form.gender.value]||'criatura');
 const rules=[[/\b(skincare|serum|crema|mascarilla|mascara)\b/,['Hidratamos la piel, no la personalidad.','Ni con una mascarilla ocultas ese expediente.'],'🧴'],[/\b(ps5|playstation|xbox|juegos|videojuegos)\b/,['Logro desbloqueado: responsabilidades pendientes.','Tu vida ya tiene misiones secundarias sin completar.'],'🎮'],[/\b(nissan|coche|automovil|moto)\b/,['¿Un coche o una suscripción al taller?','Los renos exigen ver tu historial de conducción.'],'🚗'],[/\b(bolso|cartera)\b/,['Para guardar todo menos dinero, ¿verdad?','Te mando una cartera vacía, por mantener la tradición.'],'💸'],[/\b(perrito|perro|mascota)\b/,['¿Y quién va a cuidar de ti mientras tanto?','El perro ha solicitado referencias.'],'🐾'],[/\b(dinero|euros|iphone)\b/,['Santa no es un cajero automático.','Error 402: presupuesto navideño agotado.'],'💸'],[/\b(viaje|vacaciones|viajar)\b/,['¿Descansar de qué exactamente?'],'✈️'],[/\b(novio|novia|pareja|amor)\b/,['Tampoco hacemos milagros.'],'💔'],[/\b(gimnasio|gym)\b/,['Solicitud duplicada desde enero.'],'🏋️'],[/\b(buena|bueno|bien|merece|merezco|mentira)\b/,['JAJAJA. Buen intento.','El departamento de veracidad discrepa.'],'FALSO']];
-let last=0, timer, seen=new Set(), prompted=new Set(), busy=false;function effect(symbol){const box=document.querySelector('#effects');for(let i=0;i<(symbol==='FALSO'?1:9);i++){const el=document.createElement('span');el.className=symbol==='FALSO'?'flash':'particle';el.textContent=symbol;el.style.left=symbol==='FALSO'?'50%':Math.random()*95+'%';if(symbol!=='FALSO')el.style.animationDelay=Math.random()*.6+'s';box.append(el);setTimeout(()=>el.remove(),3600);}}function joke(text,symbol){last=Date.now();note.textContent='✎ Santa: '+text.replace('{a}',address());if(symbol)effect(symbol);}
+let last=0, timer, seen=new Set(), prompted=new Set(), busy=false;function effect(symbol){const box=document.querySelector('#effects');for(let i=0;i<(symbol==='FALSO'?1:9);i++){const el=document.createElement('span');el.className=symbol==='FALSO'?'flash':'particle';el.textContent=symbol;el.style.left=symbol==='FALSO'?'50%':Math.random()*95+'%';if(symbol!=='FALSO')el.style.animationDelay=Math.random()*.6+'s';if (symbol === 'FALSO') {
+    const field = form.querySelector('textarea:focus')
+        || form.elements.good;
+
+    const rect = field.getBoundingClientRect();
+
+    el.style.top = `${rect.top + rect.height / 2}px`;
+    el.style.left = `${rect.left + rect.width / 2}px`;
+    el.classList.add('flash-inline');
+}
+
+box.append(el);;setTimeout(()=>el.remove(),3600);}}function joke(text,symbol){last=Date.now();note.textContent='✎ Santa: '+text.replace('{a}',address());if(symbol)effect(symbol);}
 const mandatory={good:['Claro, {a}. Y yo reparto regalos en patinete.','Declaración de dudosa veracidad.'],wish:['Pide sin miedo, que el presupuesto no es tuyo.'],deserve:['Eso lo decidiré yo, {a}.','El comité de elfos se está riendo.']};
 function progress(){document.querySelector('#progress').textContent='Expediente: '+fields.filter(k=>form.elements[k].value.trim()).length+'/3';}
 function save(){try{localStorage.setItem('santaDraftV2',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}}try{const d=JSON.parse(localStorage.getItem('santaDraftV2')||'{}');for(const k of ['name','gender',...fields])if(typeof d[k]==='string')form.elements[k].value=d[k];}catch{}progress();
